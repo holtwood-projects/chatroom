@@ -4,82 +4,62 @@
 
 # ChatRoom
 
-[![CI](https://github.com/holtwood-projects/chatroom/actions/workflows/ci.yml/badge.svg)](https://github.com/holtwood-projects/chatroom/actions/workflows/ci.yml)
-[![Docs](https://github.com/holtwood-projects/chatroom/actions/workflows/pages.yml/badge.svg)](https://holtwood-projects.github.io/chatroom/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-
-A lightweight real-time chat room built with **Go + React + PostgreSQL + WebSocket**, used to practice wiring up the full-stack fundamentals.
-
-## UI Preview
+A small real-time chat application built with Go, React, PostgreSQL, and WebSocket. It is mainly a teaching project: large enough to show the full-stack pieces, small enough to read in a weekend.
 
 ![Chat room UI](docs/public/screenshots/chatroom.png)
 
-## Features
+## What is inside
 
-- **User authentication**: JWT dual-token rotation, bcrypt password hashing, and one-time WebSocket Ticket authentication handshake.
-- **Real-time communication**: room-level broadcast based on Go Channels and Goroutines, with heartbeat keep-alive and slow-connection cleanup.
-- **Presence awareness**: real-time room online user counts and debounced "user is typing" indicators.
-- **Front-end interaction**: React 19 + TypeScript + Tailwind CSS, with a light card design and status feedback.
-- **Out of the box**: the back-end tests ship with an in-memory SQLite database (no external database needed), and Docker Compose can bring up the full stack with one command.
+- JWT access/refresh token rotation and bcrypt password hashing
+- WebSocket rooms backed by Go channels and goroutines
+- Online-user counts and typing indicators
+- Heartbeats and cleanup for slow or disconnected clients
+- React 19 frontend written in TypeScript and Tailwind CSS
+- Backend tests that run against in-memory SQLite, so no database is needed for tests
 
-## Tech Stack
+The backend uses Go 1.24, Gin, GORM, and Gorilla WebSocket. PostgreSQL 16 is used for normal runs.
 
-- **Back end**: Go 1.24, Gin, GORM, Gorilla WebSocket
-- **Front end**: React 19, TypeScript, Vite 7, Tailwind CSS v4
-- **Storage**: PostgreSQL 16 (in-memory SQLite for tests)
-- **Delivery**: Docker, Docker Compose
+## Run locally
 
-## Quick Start
-
-### Prerequisites
-
-- Go 1.24+
-- Node.js 22+
-- Docker
-
-### Local development
+You need Go 1.24+, Node.js 22.12+, and Docker.
 
 ```bash
-# 1. 启动 PostgreSQL 数据库
+# PostgreSQL
 docker compose up -d postgres
 
-# 2. 启动 Go 后端（监听 :8080）
+# Backend, listening on :8080
 go run ./cmd/server
 
-# 3. 启动前端（另开终端，监听 :5173）
+# Frontend in another terminal, listening on :5173
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-### Running with Docker
-
-No need to configure local language toolchains; build and start the full-stack service with one command:
+Or run the whole stack with Docker:
 
 ```bash
 docker compose up -d
-# 停止运行：docker compose down
+# stop: docker compose down
 ```
 
-### Access points
+Useful addresses:
 
-- Front-end page (local development): http://localhost:5173
-- Back-end service / Docker page: http://localhost:8080
-- Full documentation site: https://holtwood-projects.github.io/chatroom/
+- Local development frontend: <http://localhost:5173>
+- Backend or Docker build: <http://localhost:8080>
+- Full documentation: <https://holtwood-projects.github.io/chatroom/>
 
-## Production deployment
+## Deploying beyond localhost
 
-The compose defaults are tuned for a local try-out. For a server exposed to the public internet, put an HTTPS reverse proxy in front and harden three variables in `.env` (copy from [`.env.example`](./.env.example)):
+The default compose file is meant for local use. Before exposing it, copy `.env.example` to `.env` and set at least:
 
 ```bash
 APP_ENV=production
-JWT_SECRET=<generate: openssl rand -hex 32>   # the app refuses to boot with the default secret in production
-ALLOWED_ORIGINS=https://chat.example.com      # exact origin(s) users visit; enforced on CORS + WebSocket origins (same-origin requests still pass via the Host check, but set this explicitly)
-POSTGRES_PASSWORD=<a real password>           # also picked up by the app DSN automatically
+JWT_SECRET=<generate with: openssl rand -hex 32>
+ALLOWED_ORIGINS=https://chat.example.com
+POSTGRES_PASSWORD=<a real password>
 ```
 
-Then `docker compose up -d` and terminate TLS in front of the published port (`${APP_PORT:-8080}`). The reverse proxy must forward WebSocket upgrades — both the handshake and messages go through the `/ws` upgrade request:
-
-### Caddy
+Put an HTTPS reverse proxy in front of the application and make sure it forwards WebSocket upgrades. With Caddy the basic shape is:
 
 ```caddy
 chat.example.com {
@@ -87,46 +67,20 @@ chat.example.com {
 }
 ```
 
-### nginx
+Other timeouts, token lifetimes, WebSocket limits, and database pool settings are documented in `.env.example` and on the documentation site.
 
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name chat.example.com;
-
-    ssl_certificate     /etc/letsencrypt/live/chat.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/chat.example.com/privkey.pem;
-
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 86400s;   # long-lived WebSocket sessions
-    }
-}
-```
-
-Other tunables (token TTLs, WS message limits, DB pool sizes) are documented in [`.env.example`](./.env.example).
-
-## Common commands
+## Development
 
 ```bash
-# 运行测试
-go test -race ./...              # 后端测试
-npm --prefix frontend run test  # 前端测试
-
-# 代码检查与打包
-make lint                       # 后端代码检查（golangci-lint）
-npm --prefix frontend run build # 前端生产打包
+go test -race ./...               # backend tests
+npm --prefix frontend run test    # frontend tests
+make lint                         # Go lint
+npm --prefix frontend run build   # frontend production build
 ```
 
-## Protocol & Documentation
+## License
 
-- [Full documentation site](https://holtwood-projects.github.io/chatroom/) (architecture design, API reference and testing experiments)
-- [MIT License](LICENSE)
+[MIT](LICENSE)
 
 ---
 
@@ -135,82 +89,62 @@ npm --prefix frontend run build # 前端生产打包
 
 # ChatRoom
 
-[![CI](https://github.com/holtwood-projects/chatroom/actions/workflows/ci.yml/badge.svg)](https://github.com/holtwood-projects/chatroom/actions/workflows/ci.yml)
-[![Docs](https://github.com/holtwood-projects/chatroom/actions/workflows/pages.yml/badge.svg)](https://holtwood-projects.github.io/chatroom/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-
-基于 **Go + React + PostgreSQL + WebSocket** 实现的轻量实时聊天室，用于串联和练习全栈基础链路。
-
-## 界面预览
+一个用 Go、React、PostgreSQL 和 WebSocket 写成的小型实时聊天室。它主要是教学项目：足够完整，能看清全栈各部分怎么连起来；也足够小，周末就能读完。
 
 ![聊天室界面](docs/public/screenshots/chatroom.png)
 
-## 功能特性
+## 包含什么
 
-- **用户认证**：JWT 双 Token 轮换机制、密码 bcrypt 哈希、WebSocket 一次性 Ticket 认证握手。
-- **实时通信**：基于 Go Channel 与 Goroutine 的房间级广播，支持心跳保活与慢连接清理。
-- **状态感知**：房间在线人数实时统计、用户正在输入（Typing）去抖提示。
-- **前端交互**：React 19 + TypeScript + Tailwind CSS，浅色卡片设计与状态反馈。
-- **开箱即用**：后端测试自带 SQLite 内存库（免配外部数据库），支持 Docker Compose 一键拉起。
+- JWT 访问令牌 / 刷新令牌轮换，密码用 bcrypt 哈希
+- 基于 Go channel 和 goroutine 的 WebSocket 房间广播
+- 房间在线人数和“正在输入”提示
+- 心跳保活，以及慢连接、断线连接清理
+- React 19 + TypeScript + Tailwind CSS 前端
+- 后端测试使用内存 SQLite，不依赖外部数据库
 
-## 技术栈
+后端使用 Go 1.24、Gin、GORM 和 Gorilla WebSocket；正常运行时使用 PostgreSQL 16。
 
-- **后端**：Go 1.24, Gin, GORM, Gorilla WebSocket
-- **前端**：React 19, TypeScript, Vite 7, Tailwind CSS v4
-- **存储**：PostgreSQL 16（测试使用内置 SQLite 内存库）
-- **交付**：Docker, Docker Compose
+## 本地运行
 
-## 快速开始
-
-### 前置要求
-
-- Go 1.24+
-- Node.js 22+
-- Docker
-
-### 本地开发
+需要 Go 1.24+、Node.js 22.12+ 和 Docker。
 
 ```bash
-# 1. 启动 PostgreSQL 数据库
+# 启动 PostgreSQL
 docker compose up -d postgres
 
-# 2. 启动 Go 后端（监听 :8080）
+# 启动后端，监听 :8080
 go run ./cmd/server
 
-# 3. 启动前端（另开终端，监听 :5173）
+# 另开终端启动前端，监听 :5173
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-### Docker 运行
-
-无需配置本地语言环境，一键构建并启动全栈服务：
+也可以用 Docker 一次启动完整服务：
 
 ```bash
 docker compose up -d
-# 停止运行：docker compose down
+# 停止：docker compose down
 ```
 
-### 访问入口
+常用入口：
 
-- 前端页面（本地开发）：http://localhost:5173
-- 后端服务 / Docker 页面：http://localhost:8080
-- 完整文档站：https://holtwood-projects.github.io/chatroom/
+- 本地开发前端：<http://localhost:5173>
+- 后端或 Docker 版本：<http://localhost:8080>
+- 完整文档：<https://holtwood-projects.github.io/chatroom/>
 
-## 生产部署
+## 部署到服务器
 
-Compose 默认配置面向本地体验。若要部署到公网，请在前面加一层 HTTPS 反向代理，并在 `.env`（从 [`.env.example`](./.env.example) 复制）中加固以下变量：
+默认 compose 配置只适合本地体验。对外部署前，先从 `.env.example` 复制 `.env`，至少改掉这几项：
 
 ```bash
 APP_ENV=production
-JWT_SECRET=<生成方式：openssl rand -hex 32>   # 生产环境下使用默认密钥应用会拒绝启动
-ALLOWED_ORIGINS=https://chat.example.com      # 用户实际访问的完整 origin，用于 CORS 与 WebSocket 来源校验（同源请求有 Host 兜底校验，但建议显式配置）
-POSTGRES_PASSWORD=<真实密码>                  # 应用 DSN 会自动读取同一变量
+JWT_SECRET=<用 openssl rand -hex 32 生成>
+ALLOWED_ORIGINS=https://chat.example.com
+POSTGRES_PASSWORD=<真实密码>
 ```
 
-然后 `docker compose up -d`，并在对外端口（`${APP_PORT:-8080}`）前面做 TLS 终结。反向代理必须转发 WebSocket 升级——握手与消息都走 `/ws` 这个升级请求：
-
-### Caddy
+应用前面需要放 HTTPS 反向代理，并确认代理会转发 WebSocket Upgrade。Caddy 的基本写法是：
 
 ```caddy
 chat.example.com {
@@ -218,43 +152,17 @@ chat.example.com {
 }
 ```
 
-### nginx
+超时时间、令牌有效期、WebSocket 限制和数据库连接池等配置，见 `.env.example` 和文档站。
 
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name chat.example.com;
-
-    ssl_certificate     /etc/letsencrypt/live/chat.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/chat.example.com/privkey.pem;
-
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 86400s;   # WebSocket 长连接
-    }
-}
-```
-
-其余可调项（Token 有效期、WS 消息上限、连接池大小等）见 [`.env.example`](./.env.example)。
-
-## 常用命令
+## 开发
 
 ```bash
-# 运行测试
-go test -race ./...              # 后端测试
-npm --prefix frontend run test  # 前端测试
-
-# 代码检查与打包
-make lint                       # 后端代码检查（golangci-lint）
-npm --prefix frontend run build # 前端生产打包
+go test -race ./...               # 后端测试
+npm --prefix frontend run test    # 前端测试
+make lint                         # Go 代码检查
+npm --prefix frontend run build   # 前端生产构建
 ```
 
-## 协议与文档
+## 许可证
 
-- [完整文档站](https://holtwood-projects.github.io/chatroom/)（架构设计、API 参考与测试实验）
-- [MIT License](LICENSE)
+[MIT](LICENSE)

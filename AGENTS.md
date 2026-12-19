@@ -3,7 +3,7 @@
 ## Project Snapshot
 
 ChatRoom is a teaching-oriented real-time chat application:
-- **Backend**: Go 1.24, Gin, GORM, Gorilla WebSocket, PostgreSQL
+- **Backend**: Go 1.26, Gin, GORM, Gorilla WebSocket, PostgreSQL
 - **Frontend**: React 19, TypeScript, Vite 7, Tailwind CSS v4
 - **Docs**: VitePress
 

@@ -63,6 +63,7 @@ linters:
           - govet
         text: 'shadow:'
     paths:
+      - node_modules/
       - third_party$
       - builtin$
       - examples$
@@ -75,6 +76,7 @@ formatters:
   exclusions:
     generated: lax
     paths:
+      - node_modules/
       - third_party$
       - builtin$
       - examples$

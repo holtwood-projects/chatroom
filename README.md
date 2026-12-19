@@ -17,11 +17,11 @@ A small real-time chat application built with Go, React, PostgreSQL, and WebSock
 - React 19 frontend written in TypeScript and Tailwind CSS
 - Backend tests that run against in-memory SQLite, so no database is needed for tests
 
-The backend uses Go 1.24, Gin, GORM, and Gorilla WebSocket. PostgreSQL 16 is used for normal runs.
+The backend uses Go 1.26, Gin, GORM, and Gorilla WebSocket. PostgreSQL 16 is used for normal runs.
 
 ## Run locally
 
-You need Go 1.24+, Node.js 22.12+, and Docker.
+You need Go 1.26+, Node.js 22.12+, and Docker.
 
 ```bash
 # PostgreSQL
@@ -102,11 +102,11 @@ npm --prefix frontend run build   # frontend production build
 - React 19 + TypeScript + Tailwind CSS 前端
 - 后端测试使用内存 SQLite，不依赖外部数据库
 
-后端使用 Go 1.24、Gin、GORM 和 Gorilla WebSocket；正常运行时使用 PostgreSQL 16。
+后端使用 Go 1.26、Gin、GORM 和 Gorilla WebSocket；正常运行时使用 PostgreSQL 16。
 
 ## 本地运行
 
-需要 Go 1.24+、Node.js 22.12+ 和 Docker。
+需要 Go 1.26+、Node.js 22.12+ 和 Docker。
 
 ```bash
 # 启动 PostgreSQL

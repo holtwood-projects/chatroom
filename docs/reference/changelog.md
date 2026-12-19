@@ -13,8 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- 后端最低 Go 版本由 1.24 提升至 1.26；依赖修复所需的 pgx 与 `golang.org/x/*` 新版本已放弃 Go 1.24/1.25。
+
 ### Fixed
-- 安全：升级前端 Vite/Vitest/TypeScript ESLint 与文档站依赖；VitePress 构建链强制使用已修复的 Vite 6，PostCSS 最低提升到 8.5.23
+- 安全：升级前端 Vite/Vitest/TypeScript ESLint 与文档站依赖；VitePress 构建链强制使用已修复的 Vite 6，PostCSS 最低提升到 8.5.23，Mermaid 的 KaTeX 依赖固定到已修复的 0.18 线
+- 安全：后端升级 Gin 1.12、pgx 5.10、`golang.org/x/crypto` 0.60、`golang.org/x/net` 0.64 与 quic-go 0.59.1，覆盖 Dependabot 报告的 Go 依赖链漏洞
 - 补全 HTTP 服务超时配置（Read/Write/IdleTimeout、MaxHeaderBytes），加固慢连接与慢请求防护
 - 修复空房延迟清理与新连接注册的竞态：清理定时器原先先 `Stop()` 再从 Hub 摘除房间，窗口内新连接会拿到已停止的 `RoomHub`，`register` 在无人接收的 channel 上永久阻塞并泄漏 handler goroutine；现在先在写锁内确认并摘除 map 条目再停止，`register`/`unregister` 同时监听 `stop` 通道兜底
 - 修复慢客户端被广播清理后在线人数永久偏高、空房不再触发延迟清理的问题（`broadcastToClients` 删除客户端后同步 `updateOnline` 并触发 `cleanupRoomLater`）

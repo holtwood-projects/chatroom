@@ -10,7 +10,7 @@ ChatRoom 是一个实时聊天室应用，采用前后端分离架构，支持 W
 
 | 层级 | 技术选型 |
 |------|----------|
-| 后端 | Go 1.24, Gin, GORM, Gorilla WebSocket, zerolog |
+| 后端 | Go 1.26, Gin, GORM, Gorilla WebSocket, zerolog |
 | 前端 | React 19, TypeScript, Vite 7, Tailwind CSS v4 |
 | 数据库 | PostgreSQL 16 |
 | 部署 | Docker, GitHub Actions |
